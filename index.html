@@ -1,22 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <title>My App</title>
-    <style>
-      :root { color-scheme: light dark }
-      body { margin: 0; padding: 32px; font: 15px/1.5 system-ui, sans-serif; color: #1f1d26; background: #f6f5fa }
-      h1 { margin: 0 0 8px; font-size: 22px }
-      @media (prefers-color-scheme: dark) {
-        body { color: #e8e6f0; background: #1f1d26 }
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restic 备份</title>
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <h1>My App</h1>
-    <p data-i18n="intro"></p>
-    <p id="status"></p>
+    <div class="app">
+      <aside class="sidebar" aria-label="仓库与导航">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">◧</span>
+          <div>
+            <h1>Restic 备份</h1>
+            <p class="muted small">本地备份仓库管理</p>
+          </div>
+        </div>
+        <nav aria-label="功能导航">
+          <ul class="nav-list">
+            <li><button class="nav-item" data-view="backup" aria-current="page">备份</button></li>
+            <li><button class="nav-item" data-view="snapshots">快照</button></li>
+            <li><button class="nav-item" data-view="compare">快照对比</button></li>
+            <li><button class="nav-item" data-view="retention">保留策略</button></li>
+            <li><button class="nav-item" data-view="check">完整性检查</button></li>
+            <li><button class="nav-item" data-view="schedule">备份计划</button></li>
+          </ul>
+        </nav>
+        <section class="repo-section" aria-labelledby="repo-heading">
+          <div class="section-head">
+            <h2 id="repo-heading">备份仓库</h2>
+            <button id="open-init" class="btn small">新建</button>
+          </div>
+          <ul id="repo-list" class="repo-list" aria-label="已注册的备份仓库"></ul>
+          <p id="repo-empty" class="muted small">还没有仓库。点击“新建”初始化一个。</p>
+        </section>
+        <footer class="sidebar-foot">
+          <button id="open-credentials" class="btn ghost small">凭据管理</button>
+          <p id="engine-status" class="muted small" role="status">正在检测 restic…</p>
+        </footer>
+      </aside>
+      <main class="main" id="main">
+        <p class="muted">正在加载…</p>
+      </main>
+    </div>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

@@ -1,27 +1,114 @@
 {
   "$schema": "./acde.config.schema.json",
-  // A window app: a plain web page (index.html), with an optional backend in server.ts. System features come from
-  // acde:* modules (import { fs } from 'acde:fs'), granted by capabilities. For editor types write
-  // /// <reference types="@acde/api/app" /> (the app modules; shell modules are only for desktops and their own apps).
+  // A window app: plain web page (index.html) with a Bun backend (server.ts) that runs the bundled restic binary.
   "type": "app",
-  "id": "my-app",
-  "label": "My App",
-  // icon: a freedesktop icon name (application-x-executable, accessories-calculator …) or an .svg / .png in the project (like "icon.svg"),
-  // copied into the package at build time.
-  "icon": "application-x-executable",
+  "id": "restic-backup",
+  "label": "Restic 备份",
+  "icon": "drive-harddisk",
   "entry": "index.html",
-  // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
-  // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
-  // "fs": { "roots": ["documents"] }
-  // (desktop, documents, downloads, music, pictures, videos).
-  "capabilities": {},
-  // optional: capabilities the app can run without; they are not imported statically but taken with
-  // await import('acde:<name>'), which rejects where the platform lacks them.
+  "size": [1280, 820],
+  "capabilities": {
+    // The page keeps remembered repository passwords in its private folder (acde:fs private).
+    "fs": true
+  },
   "optional": [],
-  // services: desktop services the app uses (import 'acde:<name>'); not the name of a system module.
   "services": [],
-  // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
-  // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  "backend": {
+    "entry": "server.ts",
+    // The restic binaries ship inside the package and are copied next to the built backend.
+    "files": ["vendor/restic"]
+  },
+  "actions": [
+    {
+      "name": "init_repo",
+      "description": "Initialize a new restic backup repository in an empty local directory. Returns the repository ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path of the empty directory where the repository is created."
+          },
+          "passwordRef": {
+            "type": "string",
+            "description": "Key of the repository password in the app's credential store (acde:fs private). Save it first with the Credentials dialog."
+          }
+        },
+        "required": ["path", "passwordRef"],
+        "additionalProperties": false
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "backup_directory",
+      "description": "Start a backup of a local directory into a registered repository. Returns the job ID to poll for progress.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository ID shown in the app, or the repository path."
+          },
+          "source": {
+            "type": "string",
+            "description": "Absolute path of the directory to back up."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional restic tags for the new snapshot."
+          }
+        },
+        "required": ["repo", "source"],
+        "additionalProperties": false
+      },
+      "longRunning": true
+    },
+    {
+      "name": "list_snapshots",
+      "description": "List the snapshots in a registered repository with time, host, tags, paths and summary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository ID shown in the app, or the repository path."
+          }
+        },
+        "required": ["repo"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnly": true, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "restore_file",
+      "description": "Restore one file from a snapshot into a target directory. Returns the restored path and byte count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository ID shown in the app, or the repository path."
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Snapshot ID or short ID."
+          },
+          "file": {
+            "type": "string",
+            "description": "Absolute path of the file inside the snapshot, as returned by the snapshot browser."
+          },
+          "target": {
+            "type": "string",
+            "description": "Absolute path of an existing directory that receives the restored file."
+          }
+        },
+        "required": ["repo", "snapshot", "file", "target"],
+        "additionalProperties": false
+      },
+      "annotations": { "toolRisk": "risky" }
+    }
+  ]
 }
