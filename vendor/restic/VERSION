@@ -1,0 +1,4 @@
+restic 0.20.0
+source: https://github.com/restic/restic/releases/download/v0.20.0
+license: BSD-2-Clause
+fetched-with: scripts/fetch-tools.mjs

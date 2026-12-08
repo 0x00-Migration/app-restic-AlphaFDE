@@ -63,8 +63,7 @@
         },
         "required": ["repo", "source"],
         "additionalProperties": false
-      },
-      "longRunning": true
+      }
     },
     {
       "name": "list_snapshots",
